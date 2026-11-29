@@ -1,6 +1,6 @@
 import { PAGE_PADDING } from '../theme/layout';
 import React, { useState } from 'react';
-import { FlatList, Text, TextInput, View } from 'react-native';
+import { FlatList, TextInput, View } from 'react-native';
 import { Empty, Header, Tile } from '../components/UI';
 import type { LibraryController } from '../hooks/useLibrary';
 import type { Screenshot } from '../types';
@@ -30,7 +30,11 @@ export function Gallery({
         subtitle={
           search
             ? 'Search recognized words, filenames and categories offline.'
-            : `${vm.items.length} screenshots · ${vm.permission === 'partial' ? 'Selected photos only' : 'On your device'}`
+            : `${vm.items.length} screenshots · ${
+                vm.permission === 'partial'
+                  ? 'Selected photos only'
+                  : 'On your device'
+              }`
         }
       />
       <View style={{ flex: 1, paddingHorizontal: PAGE_PADDING }}>

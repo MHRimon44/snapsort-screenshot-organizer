@@ -148,7 +148,9 @@ export function Home({
             <Text style={{ color: c.muted, fontSize: 12, marginTop: 2 }}>
               {groups.length === 0
                 ? 'No suggested matches yet'
-                : `${groups.length} suggested ${groups.length === 1 ? 'group' : 'groups'}`}
+                : `${groups.length} suggested ${
+                    groups.length === 1 ? 'group' : 'groups'
+                  }`}
             </Text>
           </View>
           <Icon name="chevron-right" size={22} color={c.muted} />
