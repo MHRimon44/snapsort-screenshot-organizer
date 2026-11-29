@@ -31,9 +31,6 @@ jobs:
           corepack enable
           corepack prepare yarn@4.18.0 --activate
 
-      - name: Verify Yarn version
-        run: corepack yarn --version
-
       - name: Install dependencies
         run: corepack yarn install --immutable
 
@@ -48,6 +45,7 @@ jobs:
 
       - name: Jest tests
         run: corepack yarn test --runInBand
+
   android-build:
     name: Build Android Release APK
     runs-on: ubuntu-latest
@@ -75,7 +73,7 @@ jobs:
           corepack enable
           corepack prepare yarn@4.18.0 --activate
 
-            - name: Install Android SDK
+      - name: Install Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Accept Android SDK licenses
