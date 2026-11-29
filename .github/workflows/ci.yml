@@ -73,11 +73,8 @@ jobs:
           corepack enable
           corepack prepare yarn@4.18.0 --activate
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
+            - name: Install Android SDK
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
         run: |
