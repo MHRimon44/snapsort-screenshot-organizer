@@ -18,28 +18,32 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24.21.0
-          cache: yarn
 
       - name: Enable Corepack
-        run: corepack enable
+        run: |
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Verify Yarn version
+        run: corepack yarn --version
 
       - name: Install dependencies
-        run: yarn install --immutable
+        run: corepack yarn install --immutable
 
       - name: TypeScript validation
-        run: yarn typecheck
+        run: corepack yarn typecheck
 
       - name: ESLint
-        run: yarn lint
+        run: corepack yarn lint
 
       - name: Prettier formatting check
-        run: yarn format
+        run: corepack yarn format
 
       - name: Jest tests
-        run: yarn test --runInBand
+        run: corepack yarn test --runInBand
