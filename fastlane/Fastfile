@@ -1,0 +1,25 @@
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Build SnapSort for the iOS Simulator"
+
+  lane :simulator do
+    workspace_path = File.expand_path("../ios/SnapSort.xcworkspace", __dir__)
+    derived_data_path = File.expand_path("../build/ios", __dir__)
+
+    UI.message("Using workspace: #{workspace_path}")
+    UI.message("Build output: #{derived_data_path}")
+
+    sh(
+      "xcodebuild " \
+      "-workspace '#{workspace_path}' " \
+      "-scheme SnapSort " \
+      "-configuration Debug " \
+      "-destination 'generic/platform=iOS Simulator' " \
+      "-derivedDataPath '#{derived_data_path}' " \
+      "CODE_SIGNING_ALLOWED=NO " \
+      "build"
+    )
+  end
+end
