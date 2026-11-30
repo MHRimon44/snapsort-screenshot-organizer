@@ -23,3 +23,66 @@ platform :ios do
     )
   end
 end
+
+def ensure_android_signing!
+  required = %w[
+    ANDROID_KEYSTORE_FILE
+    ANDROID_KEYSTORE_PASSWORD
+    ANDROID_KEY_ALIAS
+    ANDROID_KEY_PASSWORD
+  ]
+
+  missing = required.select { |key| ENV[key].to_s.empty? }
+
+  UI.user_error!("Missing Android signing variables: #{missing.join(', ')}") unless missing.empty?
+
+  unless File.file?(ENV["ANDROID_KEYSTORE_FILE"])
+    UI.user_error!("Android keystore file not found.")
+  end
+end
+
+platform :android do
+  desc "Build signed Android release APK"
+
+  lane :apk do |options|
+    ensure_android_signing!
+
+    gradle(
+      task: "assembleRelease",
+      project_dir: "android",
+      properties: {
+        "versionCode" => (options[:version_code] || ENV["ANDROID_VERSION_CODE"] || "1").to_s,
+        "versionName" => (options[:version_name] || ENV["ANDROID_VERSION_NAME"] || "1.0").to_s
+      }
+    )
+  end
+
+  desc "Build signed Android release AAB"
+
+  lane :aab do |options|
+    ensure_android_signing!
+
+    gradle(
+      task: "bundleRelease",
+      project_dir: "android",
+      properties: {
+        "versionCode" => (options[:version_code] || ENV["ANDROID_VERSION_CODE"] || "1").to_s,
+        "versionName" => (options[:version_name] || ENV["ANDROID_VERSION_NAME"] || "1.0").to_s
+      }
+    )
+  end
+
+  desc "Build both signed Android APK and AAB"
+
+  lane :release do |options|
+    ensure_android_signing!
+
+    properties = {
+      "versionCode" => (options[:version_code] || ENV["ANDROID_VERSION_CODE"] || "1").to_s,
+      "versionName" => (options[:version_name] || ENV["ANDROID_VERSION_NAME"] || "1.0").to_s
+    }
+
+    gradle(task: "assembleRelease", project_dir: "android", properties: properties)
+    gradle(task: "bundleRelease", project_dir: "android", properties: properties)
+  end
+end

@@ -1,4 +1,5 @@
 name: React Native CI/CD
+
 on:
   push:
     branches:
@@ -79,6 +80,12 @@ jobs:
           corepack enable
           corepack prepare yarn@4.18.0 --activate
 
+      - name: Setup Ruby and Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2.2'
+          bundler-cache: true
+
       - name: Install Android SDK
         uses: android-actions/setup-android@v4
 
@@ -127,17 +134,16 @@ jobs:
 
           echo "Building version $VERSION_NAME ($VERSION_CODE)"
 
-      - name: Build Release APK and AAB
+      - name: Build Release APK and AAB with Fastlane
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/snapsort-release.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          cd android
-          ./gradlew assembleRelease bundleRelease \
-            -PversionCode="$ANDROID_VERSION_CODE" \
-            -PversionName="$ANDROID_VERSION_NAME"
+          bundle exec fastlane android release \
+            version_code:"$ANDROID_VERSION_CODE" \
+            version_name:"$ANDROID_VERSION_NAME"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
