@@ -1,6 +1,4 @@
-
-name: React Native CI and Android Release
-
+name: React Native CI/CD
 on:
   push:
     branches:
@@ -200,16 +198,8 @@ jobs:
       - name: Install CocoaPods dependencies
         run: bundle exec pod install --project-directory=ios
 
-      - name: Build iOS Simulator App
-        run: |
-          xcodebuild \
-            -workspace ios/SnapSort.xcworkspace \
-            -scheme SnapSort \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/ios \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+      - name: Build iOS Simulator App with Fastlane
+        run: bundle exec fastlane ios simulator
 
       - name: Upload iOS Simulator App
         uses: actions/upload-artifact@v4
@@ -218,4 +208,3 @@ jobs:
           path: build/ios/Build/Products/Debug-iphonesimulator/SnapSort.app
           if-no-files-found: error
           retention-days: 14
-
