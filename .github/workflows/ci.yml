@@ -168,3 +168,54 @@ jobs:
             android/app/build/outputs/apk/release/*.apk
             android/app/build/outputs/bundle/release/*.aab
 
+  ios-build:
+    name: Build iOS Simulator App
+    runs-on: macos-15
+    needs: validate
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Install JavaScript dependencies
+        run: corepack yarn install --immutable
+
+      - name: Setup Ruby and Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2.2'
+          bundler-cache: true
+
+      - name: Install CocoaPods dependencies
+        run: bundle exec pod install --project-directory=ios
+
+      - name: Build iOS Simulator App
+        run: |
+          xcodebuild \
+            -workspace ios/SnapSort.xcworkspace \
+            -scheme SnapSort \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload iOS Simulator App
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapsort-ios-simulator
+          path: build/ios/Build/Products/Debug-iphonesimulator/SnapSort.app
+          if-no-files-found: error
+          retention-days: 14
+

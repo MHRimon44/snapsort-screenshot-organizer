@@ -28,7 +28,34 @@ target 'SnapSort' do
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
     )
+
+    # Keep Pods compatible with the iOS deployment target
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+
+    # Fix fmt 11.0.2 compatibility with newer Apple Clang
+    fmt_header = File.join(installer.sandbox.root, 'fmt/include/fmt/base.h')
+
+    if File.exist?(fmt_header)
+      content = File.read(fmt_header)
+
+      old_condition = '#elif defined(__apple_build_version__) && __apple_build_version__ < 14000029L'
+      new_condition = '#elif defined(__apple_build_version__)'
+
+      if content.include?(old_condition)
+        content = content.sub(old_condition, new_condition)
+        File.chmod(0644, fmt_header)
+        File.write(fmt_header, content)
+        Pod::UI.puts 'Applied fmt Apple Clang compatibility patch'.green
+      elsif content.include?(new_condition)
+        Pod::UI.puts 'fmt compatibility patch already applied'.green
+      else
+        raise 'Expected fmt condition not found. Please inspect fmt/base.h.'
+      end
+    end
   end
 end
